@@ -4,11 +4,7 @@ import java.util.*;
 
 public class AgenteLogico extends AgenteGenerico {    
     private enum StatusCelula {
-        DESCONHECIDO,
-        SEGURO,        
-        VISITADO,      
-        PERIGO_POSSIVEL, 
-        PERIGO_CONFIRMADO 
+        DESCONHECIDO, SEGURO, VISITADO, PERIGO_POSSIVEL, PERIGO_CONFIRMADO 
     }
 
     private class Coordenada {
@@ -26,26 +22,31 @@ public class AgenteLogico extends AgenteGenerico {
         public int hashCode() { return Objects.hash(r, c); }
     }
 
-    private StatusCelula[][] mapaMental = new StatusCelula[4][4];
+    private StatusCelula[][] mapaMental;
     private Queue<Coordenada> fronteiraSegura = new LinkedList<>(); 
     private Queue<Integer> filaDeMovimentos = new LinkedList<>(); 
     private Random random = new Random();
+    private int dimensao;
 
-    public AgenteLogico() {
-        for(int i=0; i<4; i++) {
-            for(int j=0; j<4; j++) {
+    public AgenteLogico(int dimensao) {
+        this.dimensao = dimensao;
+        this.mapaMental = new StatusCelula[dimensao][dimensao];
+        for(int i = 0; i < dimensao; i++) {
+            for(int j = 0; j < dimensao; j++) {
                 mapaMental[i][j] = StatusCelula.DESCONHECIDO;
             }
         }
     }
 
+    public AgenteLogico() {
+        this(4);
+    }
+
     @Override
     public int escolherAcao(boolean brisa, boolean fedor, boolean resplendor, boolean colidiu) {
-        
         atualizarBaseDeConhecimento(x, y, brisa, fedor);
 
         if (resplendor && !temOuro) {
-            System.out.println("Agente Lógico: BRILHO! Pegando o ouro.");
             fronteiraSegura.clear(); 
             filaDeMovimentos.clear();
             return PEGAR_OURO;
@@ -66,15 +67,11 @@ public class AgenteLogico extends AgenteGenerico {
         }
 
         int movimentoSeguro = buscarVizinhoSeguroImediato();
-        if (movimentoSeguro != -1) {
-            return movimentoSeguro;
-        }
+        if (movimentoSeguro != -1) return movimentoSeguro;
 
         while (!fronteiraSegura.isEmpty()) {
             Coordenada destino = fronteiraSegura.poll();
-            
             if (mapaMental[destino.r][destino.c] != StatusCelula.VISITADO) {
-                System.out.println("Agente Lógico: Voltando para área segura em [" + destino.r + "," + destino.c + "]...");
                 List<Integer> caminho = calcularCaminho(new Coordenada(x, y), destino);
                 if (caminho != null && !caminho.isEmpty()) {
                     filaDeMovimentos.addAll(caminho);
@@ -87,31 +84,22 @@ public class AgenteLogico extends AgenteGenerico {
              int direcaoTiro = tentarMatarWumpus();
              if (direcaoTiro != -1) return direcaoTiro;
         }
-
-        System.out.println("Agente Lógico: Sem certezas... vou ter que ARRISCAR!");
         
         return escolherMovimentoArriscado();
-
     }
 
     private void atualizarBaseDeConhecimento(int lin, int col, boolean brisa, boolean fedor) {
         mapaMental[lin][col] = StatusCelula.VISITADO;
-
         boolean aquiEhSeguro = !brisa && !fedor;
-
         List<Coordenada> vizinhos = getCoordenadasVizinhas(lin, col);
 
         for (Coordenada c : vizinhos) {
-            if (mapaMental[c.r][c.c] == StatusCelula.VISITADO || 
-                mapaMental[c.r][c.c] == StatusCelula.SEGURO) {
+            if (mapaMental[c.r][c.c] == StatusCelula.VISITADO || mapaMental[c.r][c.c] == StatusCelula.SEGURO) {
                 continue;
             }
-
             if (aquiEhSeguro) {
                 mapaMental[c.r][c.c] = StatusCelula.SEGURO;
-                if (!fronteiraSegura.contains(c)) {
-                    fronteiraSegura.add(c); 
-                }
+                if (!fronteiraSegura.contains(c)) fronteiraSegura.add(c); 
             } else {
                 if (mapaMental[c.r][c.c] == StatusCelula.DESCONHECIDO) {
                     mapaMental[c.r][c.c] = StatusCelula.PERIGO_POSSIVEL;
@@ -129,7 +117,7 @@ public class AgenteLogico extends AgenteGenerico {
     }
 
     private boolean ehSeguroENaoVisitado(int r, int c) {
-        if (r < 0 || r > 3 || c < 0 || c > 3) return false;
+        if (r < 0 || r >= dimensao || c < 0 || c >= dimensao) return false;
         return mapaMental[r][c] == StatusCelula.SEGURO;
     }
 
@@ -140,20 +128,14 @@ public class AgenteLogico extends AgenteGenerico {
         
         fila.add(inicio);
         veioDe.put(inicio, null);
-
         boolean encontrou = false;
 
         while(!fila.isEmpty()) {
             Coordenada atual = fila.poll();
-
-            if (atual.equals(fim)) {
-                encontrou = true;
-                break;
-            }
+            if (atual.equals(fim)) { encontrou = true; break; }
 
             for (Coordenada viz : getCoordenadasVizinhas(atual.r, atual.c)) {
                 boolean transitavel = (mapaMental[viz.r][viz.c] == StatusCelula.VISITADO) || viz.equals(fim);
-                
                 if (transitavel && !veioDe.containsKey(viz)) {
                     fila.add(viz);
                     veioDe.put(viz, atual);
@@ -163,7 +145,6 @@ public class AgenteLogico extends AgenteGenerico {
         }
 
         if (!encontrou) return new ArrayList<>(); 
-
         LinkedList<Integer> caminho = new LinkedList<>();
         Coordenada atual = fim;
         while (!atual.equals(inicio)) {
@@ -173,13 +154,12 @@ public class AgenteLogico extends AgenteGenerico {
         return caminho;
     }
 
-
     private List<Coordenada> getCoordenadasVizinhas(int r, int c) {
         List<Coordenada> lista = new ArrayList<>();
-        if (r > 0) lista.add(new Coordenada(r - 1, c)); // Cima
-        if (r < 3) lista.add(new Coordenada(r + 1, c)); // Baixo
-        if (c > 0) lista.add(new Coordenada(r, c - 1)); // Esquerda
-        if (c < 3) lista.add(new Coordenada(r, c + 1)); // Direita
+        if (r > 0) lista.add(new Coordenada(r - 1, c)); 
+        if (r < dimensao - 1) lista.add(new Coordenada(r + 1, c)); 
+        if (c > 0) lista.add(new Coordenada(r, c - 1)); 
+        if (c < dimensao - 1) lista.add(new Coordenada(r, c + 1)); 
         return lista;
     }
 
@@ -192,33 +172,19 @@ public class AgenteLogico extends AgenteGenerico {
     }
 
     private int tentarMatarWumpus() {
-        System.out.println("Agente Lógico: Sinto fedor e estou encurralado. Hora de MATAR!");
-        
-        if (x > 0 && mapaMental[x-1][y] != StatusCelula.VISITADO) {
-            return ATIRAR_CIMA; 
-        }
-        
-        if (x < 3 && mapaMental[x+1][y] != StatusCelula.VISITADO) {
-            return ATIRAR_BAIXO;
-        }
-        
-        if (y > 0 && mapaMental[x][y-1] != StatusCelula.VISITADO) {
-            return ATIRAR_ESQUERDA;
-        }
-        
-        if (y < 3 && mapaMental[x][y+1] != StatusCelula.VISITADO) {
-            return ATIRAR_DIREITA;
-        }
-        
+        if (x > 0 && mapaMental[x-1][y] != StatusCelula.VISITADO) return ATIRAR_CIMA; 
+        if (x < dimensao - 1 && mapaMental[x+1][y] != StatusCelula.VISITADO) return ATIRAR_BAIXO;
+        if (y > 0 && mapaMental[x][y-1] != StatusCelula.VISITADO) return ATIRAR_ESQUERDA;
+        if (y < dimensao - 1 && mapaMental[x][y+1] != StatusCelula.VISITADO) return ATIRAR_DIREITA;
         return -1;
     }
 
     private int escolherMovimentoArriscado() {
         List<Integer> validos = new ArrayList<>();
         if (x > 0) validos.add(CIMA);
-        if (x < 3) validos.add(BAIXO);
+        if (x < dimensao - 1) validos.add(BAIXO);
         if (y > 0) validos.add(ESQUERDA);
-        if (y < 3) validos.add(DIREITA);
+        if (y < dimensao - 1) validos.add(DIREITA);
         if (validos.isEmpty()) return random.nextInt(4);
         return validos.get(random.nextInt(validos.size()));
     }

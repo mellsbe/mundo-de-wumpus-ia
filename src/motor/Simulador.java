@@ -85,7 +85,7 @@ public class Simulador {
 
     public int rodarLogicoSemGUI(Ambiente ambienteFixo) {
         this.ambiente = ambienteFixo;
-        this.agente = new AgenteLogico(); 
+        this.agente = new AgenteLogico(ambienteFixo.getDimensao()); 
         this.pontuacao = 0;
         this.passos = 0;
         
@@ -262,6 +262,11 @@ public class Simulador {
             
             try { Thread.sleep(300); } catch (Exception e) {}
         }
+
+        if (this.gui != null) {
+            this.gui.dispose(); 
+        }
+        System.exit(0);
     }
 
     private void executarAcao(int acao, int ax, int ay) {

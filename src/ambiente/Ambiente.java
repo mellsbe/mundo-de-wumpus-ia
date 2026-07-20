@@ -7,6 +7,9 @@ public class Ambiente {
     private Celula[][] mapa;
     private int dimensao;
     private Random random;
+    private int wumpusX;
+    private int wumpusY;
+    private boolean wumpusVivo;
 
     public Ambiente(int dimensao) {
         this.dimensao = dimensao;
@@ -39,7 +42,7 @@ public class Ambiente {
         calcularPercepcoes();
     }
 
-    private void posicionarElementoUnico(String tipo) {
+private void posicionarElementoUnico(String tipo) {
         int x, y;
         boolean posicaoValida = false;
         
@@ -53,10 +56,14 @@ public class Ambiente {
             
             if (tipo.equals("WUMPUS")) {
                 mapa[x][y].setWumpus(true);
+                this.wumpusX = x;
+                this.wumpusY = y;
+                this.wumpusVivo = true;
+                posicaoValida = true; 
             } else if (tipo.equals("OURO")) {
                 mapa[x][y].setOuro(true);
+                posicaoValida = true; 
             }
-            posicaoValida = true;
         }
     }
 
@@ -106,8 +113,9 @@ public class Ambiente {
         for (int i = 0; i < dimensao; i++) {
             for (int j = 0; j < dimensao; j++) {
                 if (mapa[i][j].hasWumpus()) {
-                    mapa[i][j].setWumpus(false); 
-                    removerFedorVizinhos(i, j);  
+                    mapa[i][j].setWumpus(false);
+                    removerFedorVizinhos(i, j);
+                    this.wumpusVivo = false;
                     return;
                 }
             }
@@ -120,4 +128,23 @@ public class Ambiente {
         if(y > 0) mapa[x][y-1].setFedor(false);
         if(y < dimensao-1) mapa[x][y+1].setFedor(false);
     }
+
+    public int getWumpusX() { return wumpusX; }
+    public int getWumpusY() { return wumpusY; }
+    public boolean wumpusVivo() { return wumpusVivo; }
+
+    public boolean[] calcularCheirosWumpus(int agenteX, int agenteY) {
+        boolean cima      = (agenteX == wumpusX - 1 && agenteY == wumpusY);
+        boolean baixo     = (agenteX == wumpusX + 1 && agenteY == wumpusY);
+        boolean esquerda  = (agenteX == wumpusX && agenteY == wumpusY - 1);
+        boolean direita   = (agenteX == wumpusX && agenteY == wumpusY + 1);
+        return new boolean[]{cima, baixo, esquerda, direita};
+    }
+
+    public boolean agenteNaCasaDoWumpus(int agenteX, int agenteY) {
+        return agenteX == wumpusX && agenteY == wumpusY;
+    }
+
+    public int getDimensao() { return dimensao; }
+
 }

@@ -1,7 +1,6 @@
 package agentes;
 
 public abstract class AgenteGenerico {
-    
     protected int x = 0;
     protected int y = 0;
     protected boolean temOuro = false;

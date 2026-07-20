@@ -6,6 +6,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "App",
+            "request": "launch",
+            "mainClass": "App",
+            "projectName": "mundo-de-wumpus-ia_344a6de8"
+        },
+        {
+            "type": "java",
             "name": "GeradorDeDados",
             "request": "launch",
             "mainClass": "motor.GeradorDeDados",

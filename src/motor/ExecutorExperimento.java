@@ -15,10 +15,9 @@ public class ExecutorExperimento {
         Cromossomo melhorCromossomoDoMundo = null;
         int melhorScoreRegistrado = -99999;
 
-        System.out.println("INICIANDO EXPERIMENTOS (Isso pode levar alguns segundos)");
+        System.out.println("INICIANDO EXPERIMENTOS");
         System.out.println("Tabela de Resultados (Média de 20 execuções)");
         System.out.println("Tam\t| Agente v.2 (Lógico)\t| Agente v.3 (Genético)");
-        System.out.println("----------------------------------------------------");
 
         for (int tam : tamanhos) {
             double somaScoreV2 = 0;

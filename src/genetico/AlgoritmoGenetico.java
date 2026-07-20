@@ -8,7 +8,6 @@ import ambiente.Ambiente;
 import motor.Simulador;
 
 public class AlgoritmoGenetico {
-
     private static final int TAM_POPULACAO = 50;
     private static final int NUM_GERACOES = 1000;
     private static final double TAXA_CRUZAMENTO = 0.85;

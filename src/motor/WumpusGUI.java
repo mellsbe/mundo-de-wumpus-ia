@@ -4,8 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 import javax.swing.border.LineBorder;
 
-public class WumpusGUI extends JFrame {
-    
+public class WumpusGUI extends JFrame {    
     private JPanel[][] celulas = new JPanel[4][4];
     private JLabel[][] labels = new JLabel[4][4];
 
